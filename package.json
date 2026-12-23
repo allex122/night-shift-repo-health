@@ -1,1 +1,25 @@
-{"bin":{"night-shift-health":"src/cli.js"},"description":"Overnight repo-health crew: Omega agent spec + zero-dependency Node scanner that logs timestamped health runs and hands fixes to Tirion.","engines":{"node":">=18"},"keywords":["omega","tirion","sonarqube","repo-health","night-shift"],"license":"MIT","main":"src/health.js","name":"night-shift-repo-health","scripts":{"night":"node src/night-run.js . --hours 6 --interval-min 60","scan":"node src/cli.js .","test":"node test/health.test.js"},"version":"1.0.0"}
+{
+  "bin": {
+    "night-shift-health": "src/cli.js"
+  },
+  "description": "Overnight repo-health crew: Omega agent spec + zero-dependency Node scanner that logs timestamped health runs and hands fixes to Tirion.",
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "omega",
+    "tirion",
+    "sonarqube",
+    "repo-health",
+    "night-shift"
+  ],
+  "license": "MIT",
+  "main": "src/health.js",
+  "name": "night-shift-repo-health",
+  "scripts": {
+    "night": "node src/night-run.js --hours 6 --interval-min 60",
+    "scan": "node src/cli.js",
+    "test": "node --test test/health.test.js"
+  },
+  "version": "1.0.0"
+}

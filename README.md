@@ -20,15 +20,15 @@ same command and it resumes from where it stopped.
 
 ```bash
 npm test                      # 5 tests, zero dependencies
-node src/cli.js .             # one scan -> runs/<timestamp>.json + runs/latest-summary.md
+node src/cli.js               # one scan (cwd only) -> runs/<timestamp>.json + runs/latest-summary.md
 npm run night                 # 6h unattended: hourly cycles, timestamped log
 ```
 
 Pull-the-plug proof (fast demo):
 
 ```bash
-node src/night-run.js . --interval-sec 5 --cycles 3   # kill it mid-run (Ctrl+C)
-node src/night-run.js . --interval-sec 5 --cycles 3   # resumes: see RESUMED in runs/night-run.log
+node src/night-run.js --interval-sec 5 --cycles 3   # kill it mid-run (Ctrl+C)
+node src/night-run.js --interval-sec 5 --cycles 3   # resumes: see RESUMED in runs/night-run.log
 ```
 
 State lives in `runs/state.json`; every cycle appends to `runs/night-run.log`.

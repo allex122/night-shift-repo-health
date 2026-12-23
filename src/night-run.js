@@ -7,7 +7,7 @@
  * (pull the plug), restart the same command, and it resumes from the saved
  * cycle count instead of starting over.
  *
- * Usage: node src/night-run.js [targetDir] [--hours 6] [--interval-min 60]
+ * Usage: node src/night-run.js [--hours 6] [--interval-min 60]  (scans cwd only)
  * Demo/fast mode: --interval-sec 5 --cycles 3
  */
 const fs = require('fs');
@@ -20,19 +20,9 @@ const opt = (name, def) => {
   return i >= 0 ? Number(args[i + 1]) : def;
 };
 
-// Only scan the current working directory or a folder inside it: a CLI
-// argument must never point the scanner/writer at arbitrary paths.
-function safeTarget(arg) {
-  const cwd = fs.realpathSync(process.cwd());
-  const resolved = fs.existsSync(path.resolve(cwd, arg || '.')) ? fs.realpathSync(path.resolve(cwd, arg || '.')) : path.resolve(cwd, arg || '.');
-  if (resolved !== cwd && !resolved.startsWith(cwd + path.sep)) {
-    console.error(`Refusing target outside current directory: ${resolved}`);
-    process.exit(2);
-  }
-  return resolved;
-}
-
-const target = safeTarget(args.find((a) => !a.startsWith('--') && Number.isNaN(Number(a))));
+// Scans the current working directory only — no target-path argument, so an
+// LLM-supplied CLI path can never redirect writes (Sonar jssecurity:S8707).
+const target = fs.realpathSync(process.cwd());
 const intervalMs = opt('--interval-sec', 0) * 1000 || opt('--interval-min', 60) * 60 * 1000;
 const totalCycles = opt('--cycles', 0) || Math.ceil((opt('--hours', 6) * 3600 * 1000) / intervalMs) + 1;
 
