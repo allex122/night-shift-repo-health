@@ -49,3 +49,15 @@ test('writeRun creates timestamped json + summary', () => {
   assert(fs.existsSync(path.join(tmp, 'runs', 'latest-summary.md')));
   assert.strictEqual(JSON.parse(fs.readFileSync(file, 'utf8')).score, 100);
 });
+
+test('--json flag prints health score as JSON', () => {
+  const { execSync } = require('child_process');
+  const cliPath = path.resolve(__dirname, '../src/cli.js');
+  // Run cli.js with --json in tmp dir
+  const out = execSync(`node ${cliPath} --json`, { cwd: tmp, encoding: 'utf8' });
+  const parsed = JSON.parse(out);
+  assert.strictEqual(typeof parsed.score, 'number');
+  assert.strictEqual(parsed.score, 100);
+  assert.strictEqual(parsed.tool, 'night-shift-repo-health');
+});
+

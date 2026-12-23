@@ -10,7 +10,13 @@ const { scanRepo, writeRun } = require('./health');
 // jssecurity:S8707). Run it from inside the repo you want scanned.
 const target = fs.realpathSync(process.cwd());
 const report = scanRepo(target);
-const file = writeRun(target, report);
-console.log(`[${report.startedAt}] scanned ${report.filesScanned} files, score ${report.score}/100, ${report.issueCount} issue(s)`);
-console.log(`run log: ${file}`);
-console.log(`summary: ${path.join(target, 'runs', 'latest-summary.md')}`);
+const jsonFlag = process.argv.includes('--json');
+
+if (jsonFlag) {
+  console.log(JSON.stringify(report, null, 2));
+} else {
+  const file = writeRun(target, report);
+  console.log(`[${report.startedAt}] scanned ${report.filesScanned} files, score ${report.score}/100, ${report.issueCount} issue(s)`);
+  console.log(`run log: ${file}`);
+  console.log(`summary: ${path.join(target, 'runs', 'latest-summary.md')}`);
+}
