@@ -68,11 +68,23 @@ function scanRepo(root) {
   };
 }
 
+// Resolve parts under base and refuse anything escaping it (path traversal guard).
+function resolveInside(base, ...parts) {
+  const resolvedBase = path.resolve(base);
+  const resolved = path.resolve(resolvedBase, ...parts);
+  if (resolved !== resolvedBase && !resolved.startsWith(resolvedBase + path.sep)) {
+    throw new Error(`Refusing path outside target directory: ${resolved}`);
+  }
+  return resolved;
+}
+
 function writeRun(root, report) {
-  const runsDir = path.join(root, 'runs');
+  const rootReal = fs.realpathSync(root);
+  if (!fs.statSync(rootReal).isDirectory()) throw new Error(`Target is not a directory: ${root}`);
+  const runsDir = resolveInside(rootReal, 'runs');
   fs.mkdirSync(runsDir, { recursive: true });
-  const stamp = report.startedAt.replace(/[:.]/g, '-');
-  const file = path.join(runsDir, `${stamp}.json`);
+  const stamp = String(report.startedAt).replace(/[^0-9A-Za-z-]/g, '-');
+  const file = resolveInside(runsDir, `${stamp}.json`);
   fs.writeFileSync(file, JSON.stringify(report, null, 2) + '\n');
   const summary = [
     `# Night Shift morning report — ${report.startedAt}`,
@@ -86,8 +98,8 @@ function writeRun(root, report) {
     ...(report.handoff.length ? report.handoff.map((h) => `- [${h.severity}] ${h.task}${h.file ? ` — \`${h.file}\`` : ''}`) : ['- Nothing urgent. Repo is healthy.']),
     '',
   ].join('\n');
-  fs.writeFileSync(path.join(runsDir, 'latest-summary.md'), summary);
+  fs.writeFileSync(resolveInside(runsDir, 'latest-summary.md'), summary);
   return file;
 }
 
-module.exports = { scanRepo, writeRun };
+module.exports = { scanRepo, writeRun, resolveInside };

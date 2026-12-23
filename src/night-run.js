@@ -19,7 +19,20 @@ const opt = (name, def) => {
   const i = args.indexOf(name);
   return i >= 0 ? Number(args[i + 1]) : def;
 };
-const target = path.resolve(args.find((a) => !a.startsWith('--') && Number.isNaN(Number(a))) || '.');
+
+// Only scan the current working directory or a folder inside it: a CLI
+// argument must never point the scanner/writer at arbitrary paths.
+function safeTarget(arg) {
+  const cwd = fs.realpathSync(process.cwd());
+  const resolved = fs.existsSync(path.resolve(cwd, arg || '.')) ? fs.realpathSync(path.resolve(cwd, arg || '.')) : path.resolve(cwd, arg || '.');
+  if (resolved !== cwd && !resolved.startsWith(cwd + path.sep)) {
+    console.error(`Refusing target outside current directory: ${resolved}`);
+    process.exit(2);
+  }
+  return resolved;
+}
+
+const target = safeTarget(args.find((a) => !a.startsWith('--') && Number.isNaN(Number(a))));
 const intervalMs = opt('--interval-sec', 0) * 1000 || opt('--interval-min', 60) * 60 * 1000;
 const totalCycles = opt('--cycles', 0) || Math.ceil((opt('--hours', 6) * 3600 * 1000) / intervalMs) + 1;
 
